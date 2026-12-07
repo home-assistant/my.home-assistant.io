@@ -939,6 +939,23 @@
     "badge": "State tools of",
     "description": "show your state tools",
     "introduced": "2026.8",
+    "params": {
+      "search": "string?",
+      "floor": "string?",
+      "area": "string?",
+      "device": "string?",
+      "entity": "string?",
+      "device_class": "string?",
+      "domain": "string?",
+      "entity_domain": "string?",
+      "label": "string?",
+      "state": "string?",
+      "attribute": "string?",
+      "open": "string?"
+    },
+    "example": {
+      "open": "sun.sun"
+    },
     "legacy_redirect": "developer_states"
   },
   {
