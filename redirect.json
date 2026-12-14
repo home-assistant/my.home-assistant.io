@@ -658,7 +658,7 @@
     "redirect": "marketplace_repository",
     "component": "marketplace",
     "name": "Marketplace: repository",
-    "badge": "Open Marketplace repository on",
+    "badge": "Open integration on",
     "description": "open a repository in the Marketplace",
     "introduced": "2026.11",
     "params": {
