@@ -64,9 +64,7 @@ My Home Assistant
         font-weight: 400;
         margin: 0;
         padding: 0;
-        background-color: #fafafa;
-
-        --link-text-color: #0277bd;
+        background-color: var(--primary-background-color);
         color: var(--primary-text-color);
       }
 
@@ -166,12 +164,9 @@ My Home Assistant
       }
 
       .ha-card {
-        background: var(
-          --ha-card-background,
-          var(--paper-card-background-color, white)
-        );
+        background: var(--ha-card-background, var(--card-background-color));
         border-radius: var(--ha-card-border-radius);
-        border: 1px solid rgba(0, 0, 0, 0.12);
+        border: 1px solid var(--divider-color);
         color: var(--primary-text-color);
         display: block;
         transition: all 0.3s ease-out;
@@ -216,7 +211,7 @@ My Home Assistant
       }
 
       .ha-card .card-actions {
-        border-top: 1px solid #e8e8e8;
+        border-top: 1px solid var(--divider-color);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -224,6 +219,15 @@ My Home Assistant
       .highlight {
         padding: 8px 16px;
         background-color: #fff59d;
+      }
+      @media (prefers-color-scheme: dark) {
+        .highlight {
+          background-color: color-mix(
+            in srgb,
+            var(--warning-color) 12%,
+            transparent
+          );
+        }
       }
       .highlight + .card-content {
         margin-top: 16px;

@@ -22,12 +22,12 @@ description: Answers to all your questions about My Home Assistant.
     justify-content: space-between;
     text-decoration: none;
     line-height: 60px;
-    color: black;
+    color: var(--primary-text-color);
     background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23212121"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg>');
     background-repeat: no-repeat;
     background-position: right 10px center;
     padding: 0 16px;
-    border-top: 1px solid #e8e8e8;
+    border-top: 1px solid var(--divider-color);
   }
 
   .redirects a .badge {
@@ -37,6 +37,11 @@ description: Answers to all your questions about My Home Assistant.
   @media all and (min-width: 600px) {
     .redirects a .badge {
       display: inline-block;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .redirects a {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23e1e1e1"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg>');
     }
   }
 </style>
