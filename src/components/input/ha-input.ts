@@ -298,7 +298,7 @@ export class HaInput extends LitElement {
       border-color: var(--primary-color);
     }
     :host(:not([disabled])) wa-input.invalid::part(label) {
-      color: var(--ha-color-fill-danger-loud-resting);
+      color: var(--ha-color-on-danger-quiet);
     }
     :host([appearance="material"]:not([disabled]))
       wa-input.invalid::part(base)::after {

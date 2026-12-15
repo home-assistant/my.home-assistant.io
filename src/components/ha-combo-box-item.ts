@@ -122,7 +122,7 @@ export class HaComboBoxItem extends LitElement {
       font-size: var(--ha-font-size-s, 14px);
     }
     ::slotted([slot="overline"]) {
-      color: rgba(0, 0, 0, 0.6);
+      color: var(--input-label-ink-color, rgba(0, 0, 0, 0.6));
       font-size: calc(var(--ha-font-size-m) * 0.75);
       line-height: calc(var(--ha-font-size-m) * 1.15);
     }

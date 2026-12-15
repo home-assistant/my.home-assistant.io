@@ -104,7 +104,7 @@ export class MyUrlInputMain extends LitElement {
         align-items: center;
       }
       .error {
-        color: #db4437;
+        color: var(--ha-color-on-danger-quiet);
         font-weight: bold;
       }
       ha-input {
