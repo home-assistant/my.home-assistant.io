@@ -1,4 +1,4 @@
-import { mdiDelete, mdiDragHorizontalVariant } from "@mdi/js";
+import { mdiChevronDown, mdiChevronUp, mdiDelete } from "@mdi/js";
 import { css, html, LitElement, nothing, PropertyValues } from "lit";
 import { customElement, property, queryAll, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -8,8 +8,6 @@ import { parseInstanceUrl } from "../data/instance_urls";
 import { fireEvent } from "../util/fire_event";
 import "./ha-button";
 import "./ha-icon-button";
-import "./ha-sortable";
-import "./ha-svg-icon";
 import "./input/ha-input";
 import type { HaInput } from "./input/ha-input";
 
@@ -27,8 +25,6 @@ export class MyUrlInputMain extends LitElement {
   @state() private _error?: string;
 
   @queryAll("ha-input") private _inputs!: NodeListOf<HaInput>;
-
-  @queryAll(".handle") private _handles!: NodeListOf<HTMLElement>;
 
   private _nextId = 0;
 
@@ -55,60 +51,61 @@ export class MyUrlInputMain extends LitElement {
     `;
     return html`
       ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
-      <ha-sortable
-        handle-selector=".handle"
-        .disabled=${single}
-        @item-moved=${this._rowMoved}
-      >
-        <div class="rows">
-          ${repeat(
-            this._rows,
-            (row) => row.id,
-            (row) => html`
-              <div class=${single ? "row single" : "row"}>
-                ${
-                  single
-                    ? nothing
-                    : html`<div
-                        class="handle"
-                        role="button"
-                        tabindex="0"
-                        aria-label="Reorder instance"
-                        aria-keyshortcuts="ArrowUp ArrowDown"
-                        title="Drag or use the arrow keys to reorder"
-                        @keydown=${(ev: KeyboardEvent) =>
-                          this._handleHandleKeyDown(ev, row)}
-                      >
-                        <ha-svg-icon
-                          .path=${mdiDragHorizontalVariant}
-                        ></ha-svg-icon>
-                      </div>`
-                }
-                <ha-input
-                  label="Home Assistant URL"
-                  type="url"
-                  .value=${row.value}
-                  @input=${(ev: Event) => this._handleInput(ev, row)}
-                  @keydown=${this._handleInputKeyDown}
-                ></ha-input>
-                ${
-                  single
-                    ? saveButton
-                    : html`<ha-icon-button
-                        class="remove"
-                        label="Remove instance"
-                        .path=${mdiDelete}
-                        @click=${() => this._removeRow(row)}
-                      ></ha-icon-button>`
-                }
-              </div>
-            `,
-          )}
-        </div>
-      </ha-sortable>
-      <button type="button" class="link" @click=${this._addRow}>
-        + Add another instance
-      </button>
+      <div class="rows">
+        ${repeat(
+          this._rows,
+          (row) => row.id,
+          (row, index) => html`
+            <div class=${single ? "row single" : "row"}>
+              ${
+                single
+                  ? nothing
+                  : html`<div class="move">
+                      <ha-icon-button
+                        class="up"
+                        label="Move instance up"
+                        .path=${mdiChevronUp}
+                        .disabled=${index === 0}
+                        @click=${() => this._moveRow(row, -1)}
+                      ></ha-icon-button>
+                      <ha-icon-button
+                        class="down"
+                        label="Move instance down"
+                        .path=${mdiChevronDown}
+                        .disabled=${index === this._rows.length - 1}
+                        @click=${() => this._moveRow(row, 1)}
+                      ></ha-icon-button>
+                    </div>`
+              }
+              <ha-input
+                label="Home Assistant URL"
+                type="url"
+                .value=${row.value}
+                @input=${(ev: Event) => this._handleInput(ev, row)}
+                @keydown=${this._handleInputKeyDown}
+              ></ha-input>
+              ${
+                single
+                  ? saveButton
+                  : html`<ha-icon-button
+                      class="remove"
+                      label="Remove instance"
+                      .path=${mdiDelete}
+                      @click=${() => this._removeRow(row)}
+                    ></ha-icon-button>`
+              }
+            </div>
+          `,
+        )}
+      </div>
+      ${
+        // First-time visitors get the same page as before multiple instances.
+        this.value.length
+          ? html`<button type="button" class="link" @click=${this._addRow}>
+              + Add another instance
+            </button>`
+          : nothing
+      }
       ${single ? nothing : html`<div class="actions">${saveButton}</div>`}
       <p class="note">
         Note: ${single ? "This URL is" : "These URLs are"} only stored in your
@@ -133,32 +130,26 @@ export class MyUrlInputMain extends LitElement {
     }
   }
 
-  private _moveRow(oldIndex: number, newIndex: number) {
-    const rows = [...this._rows];
-    rows.splice(newIndex, 0, rows.splice(oldIndex, 1)[0]);
-    this._rows = rows;
-  }
-
-  private _rowMoved(ev: CustomEvent<{ oldIndex: number; newIndex: number }>) {
-    ev.stopPropagation();
-    this._moveRow(ev.detail.oldIndex, ev.detail.newIndex);
-  }
-
-  // Dragging needs a pointer, the arrow keys do the same from the keyboard.
-  private async _handleHandleKeyDown(ev: KeyboardEvent, row: UrlRow) {
-    if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") {
-      return;
-    }
-    ev.preventDefault();
+  private async _moveRow(row: UrlRow, offset: -1 | 1) {
     const oldIndex = this._rows.indexOf(row);
-    const newIndex = oldIndex + (ev.key === "ArrowUp" ? -1 : 1);
+    const newIndex = oldIndex + offset;
     if (newIndex < 0 || newIndex >= this._rows.length) {
       return;
     }
-    this._moveRow(oldIndex, newIndex);
-    // Moving the row in the DOM can drop the focus.
+    const rows = [...this._rows];
+    rows.splice(newIndex, 0, rows.splice(oldIndex, 1)[0]);
+    this._rows = rows;
+
+    // Keep the focus on the moved row. At the top or bottom of the list the
+    // button that was used is disabled, so the other one takes the focus.
     await this.updateComplete;
-    this._handles[newIndex].focus();
+    const atEnd = newIndex === 0 || newIndex === rows.length - 1;
+    const direction = offset === -1 ? "up" : "down";
+    const other = offset === -1 ? "down" : "up";
+    this.renderRoot
+      .querySelectorAll<HTMLElement>(".row")
+      [newIndex]?.querySelector<HTMLElement>(`.${atEnd ? other : direction}`)
+      ?.focus();
   }
 
   private async _addRow() {
@@ -238,21 +229,13 @@ export class MyUrlInputMain extends LitElement {
     ha-input {
       flex-grow: 1;
     }
-    .handle {
+    .move {
       display: flex;
-      align-self: flex-start;
-      margin-top: var(--ha-space-4);
+      flex-direction: column;
       color: var(--secondary-text-color);
-      cursor: move; /* fallback if grab cursor is unsupported */
-      cursor: grab;
-    }
-    .handle > * {
-      pointer-events: none;
-    }
-    .handle:focus-visible {
-      outline: var(--wa-focus-ring);
-      outline-offset: var(--wa-focus-ring-offset);
-      border-radius: var(--ha-border-radius-sm);
+      /* Two buttons fill the 56px text field, without its hint area below. */
+      --ha-icon-button-size: 28px;
+      --ha-icon-button-padding-inline: 0;
     }
     .remove {
       color: var(--ha-color-on-danger-quiet);

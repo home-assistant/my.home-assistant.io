@@ -23,7 +23,6 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "@11ty/eleventy": "^3.1.6",
-    "@types/sortablejs": "1.15.9",
     "gulp": "^5.0.1",
     "pre-commit": "^2.0.0",
     "prettier": "^3.9.9",
@@ -41,8 +40,7 @@
     "clipboard-copy": "^4.0.1",
     "fuse.js": "7.5.0",
     "html-minifier-terser": "^7.2.0",
-    "lit": "^3.3.3",
-    "sortablejs": "1.15.7"
+    "lit": "^3.3.3"
   },
   "packageManager": "pnpm@12.29.0"
 }
