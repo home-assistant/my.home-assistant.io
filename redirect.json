@@ -885,6 +885,20 @@
     "introduced": "2026.3"
   },
   {
+    "redirect": "todo",
+    "name": "To-do lists",
+    "badge": "To-do lists of",
+    "description": "show your to-do lists",
+    "introduced": "2027.1",
+    "params": {
+      "add_item": "string?",
+      "entity_id": "string?",
+      "summary": "string?",
+      "description": "string?",
+      "due": "string?"
+    }
+  },
+  {
     "redirect": "tools_action_history",
     "name": "Tools: action history",
     "badge": "Action history of",
