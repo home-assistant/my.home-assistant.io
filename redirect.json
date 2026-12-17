@@ -237,7 +237,11 @@
     "name": "Calendar",
     "badge": "Calendars of",
     "description": "show your calendar",
-    "introduced": "2023.1"
+    "introduced": "2023.1",
+    "params": {
+      "add_event": "string?",
+      "entity_id": "string?"
+    }
   },
   {
     "redirect": "climate",
